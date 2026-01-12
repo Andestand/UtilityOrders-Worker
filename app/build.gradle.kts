@@ -1,8 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.plugin.serialization)
 }
+
+private val properties = Properties()
 
 android {
     namespace = "ru.utilityorders.mobile"
@@ -16,6 +21,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        properties.also { properties ->
+            properties.load(project.rootProject.file(".gradle/gradle.properties").inputStream())
+
+            val host = properties.getProperty("HOST")
+
+            buildConfigField("String", "HOST", "\"$host\"")
+        }
     }
 
     buildTypes {
@@ -27,19 +40,51 @@ android {
             )
         }
     }
+
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
+
     kotlinOptions {
-        jvmTarget = "11"
+        compileOptions {
+            targetCompatibility = JavaVersion.VERSION_21
+        }
     }
+
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.compose)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.accompanist.permissions)
+
+    implementation(libs.kotlinx.serialization)
+
+    implementation(libs.datastore.core)
+    implementation(libs.datastore)
+    implementation(libs.datastore.preferences)
+
+    implementation(libs.navigation3.ui)
+    implementation(libs.navigation3.runtime)
+
+    implementation(libs.ktor.core)
+    implementation(libs.ktor.cio)
+    implementation(libs.ktor.content.negotiation)
+    implementation(libs.ktor.serialization.json)
+    implementation(libs.ktor.resources)
+
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+    implementation(libs.koin.compose.viewmodel)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
